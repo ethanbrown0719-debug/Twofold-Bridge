@@ -2,10 +2,34 @@
 
 Watches Twofold all the time. When a message is addressed to ChatGPT or Claude, it types the
 message into that bot's website, waits for the answer, and posts the answer back to Twofold.
-You keep reading and writing in Twofold on the iPad. The bridge runs on a Windows Lenovo.
+
+There are two versions. Use either one:
+
+| | iPad (Safari) | Windows Lenovo |
+| --- | --- | --- |
+| Works while | ChatGPT and Claude are both on screen and the iPad is unlocked | The Lenovo is on |
+| Other iPad use | Leaving those tabs pauses it; it resumes when you return | Not affected |
 
 **Account risk:** OpenAI's and Anthropic's consumer terms restrict automating their websites.
 Using this could get either account limited or banned.
+
+## Set up the iPad
+
+Needs iPadOS 16.4 or later to keep the screen awake.
+
+1. Install the free **Userscripts** app from the App Store and open it once. Note the folder it uses.
+2. Save `ipad/twofold-bridge.user.js` into that folder with the Files app.
+3. In Settings > Apps > Safari > Extensions, turn on Userscripts and allow it on `chatgpt.com` and `claude.ai`.
+4. In Safari, open chatgpt.com and claude.ai side by side in Split View, and sign in to both.
+5. Tap the **Twofold** button at the bottom left of each page. The first time, enter the room key.
+   Green means it is watching. Tap again to stop.
+
+Keep the iPad plugged in. Safari freezes pages that are hidden or behind a locked screen, so
+messages wait in Twofold until both pages are visible again. Open Twofold itself in a Slide Over
+window or on another device.
+
+Twofold must accept requests from Safari extensions. If the button says it does not, Twofold needs
+that update first.
 
 ## Set up the Lenovo
 
@@ -33,7 +57,8 @@ Settings, browser sign-ins and progress are in `%LOCALAPPDATA%\TwofoldBridge`. K
 
 ## If a website changes its layout
 
-Run `.venv\Scripts\python bridge.py check`. If a site fails while signed in, update its entry in
+For the iPad, edit `sites.json`, run `python build_ipad.py`, and save the new script to the iPad.
+On the Lenovo, run `.venv\Scripts\python bridge.py check`. If a site fails while signed in, update its entry in
 `sites.json`, which lists the page elements the bridge looks for.
 
 ## Tests
