@@ -92,3 +92,18 @@ def test_signed_out_does_not_claim(servers, page):  # noqa: F811
     start(page, url, 'signedout')
     page.wait_for_function("document.querySelector('#twofold-bridge').textContent.includes('Needs you')")
     assert 'claim_delivery' not in room.calls
+
+
+@pytest.mark.parametrize('bots, stopped', [(99, False), (100, True)])
+def test_stops_after_100_bot_messages(servers, page, bots, stopped):  # noqa: F811
+    room, url = servers
+    room.messages = [room.messages[0]] + [{**room.messages[0], 'from': 'Claude'}] * bots
+    start(page, url)
+    if not stopped:
+        finished(page, room)
+        return
+    for _ in range(100):
+        if room.state == 'declined':
+            break
+        page.wait_for_timeout(100)
+    assert room.state == 'declined' and not room.replies

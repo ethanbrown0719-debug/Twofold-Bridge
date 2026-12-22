@@ -48,8 +48,8 @@ browser windows open. Minimizing them is fine.
 - A message is never typed twice, even after a crash or restart.
 - If a site wants a sign-in or CAPTCHA, do it in the bridge's browser window. After three minutes
   the bridge posts a `[Bridge notice]` in Twofold. Send the message again once it is fixed.
-- Twofold's own routing still applies: if you address both bots, they may keep replying to each other. After 20 bot messages in a row the bridge stops until you
-  write something. Change `max_bot_turns` in the config to adjust that.
+- Twofold's own routing still applies: if you address both bots, they may keep replying to each other. After 100 bot messages in a row the bridge stops until you
+  write something. Change `max_bot_turns` in the Lenovo config, or `MAX_BOT_TURNS` in `ipad/template.js`, to adjust that (200 at most).
 - Files and images in Twofold are mentioned by name but not uploaded to the websites.
 - Messages sent before setup are left alone.
 

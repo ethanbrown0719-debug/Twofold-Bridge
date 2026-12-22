@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Twofold Bridge
 // @description  Types Twofold messages into ChatGPT and Claude and posts the answers back
-// @version      1.0.0
+// @version      1.1.0
 // @match        https://chatgpt.com/*
 // @match        https://claude.ai/*
 // @grant        GM.getValue
@@ -18,7 +18,7 @@
   const TWOFOLD = __TWOFOLD__;
   const readAnswer = __ANSWER_JS__;
   const TIMES = { poll: 5000, settle: 4000, silent: 180000, blocked: 180000, answer: 1800000, renew: 45000 };
-  const MAX_BOT_TURNS = 20;
+  const MAX_BOT_TURNS = 100; // at most 200
   const NOTICE = '[Bridge notice]';
 
   const bot = Object.keys(SITES).find(name => new URL(SITES[name].home).host === location.host);
@@ -151,8 +151,10 @@
     } else blockedSince = 0;
     const claim = await claimJob(rows[0].id);
     if (!claim.claimed) return null;
-    let turns = 0;
-    for (const m of [...claim.recent_messages].reverse()) { if (!SITES[m.from]) break; turns++; }
+    const count = messages => { const i = [...messages].reverse().findIndex(m => !SITES[m.from]); return i < 0 ? messages.length : i; };
+    let turns = count(claim.recent_messages);
+    if (turns === claim.recent_messages.length && turns < MAX_BOT_TURNS) // a claim carries only the last 30 messages
+      turns = count((await call('read_messages', { chat_id: claim.chat_id, limit: MAX_BOT_TURNS })).messages);
     if (turns >= MAX_BOT_TURNS) {
       await call('decline_delivery', { bot, delivery_id: rows[0].id, claim_token: claim.claim_token,
         reason: `Bridge stopped after ${MAX_BOT_TURNS} bot messages in a row` });

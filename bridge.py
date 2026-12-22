@@ -30,8 +30,8 @@ DEFAULTS = {
     # 5 s for two bots is about 35,000 requests a day; Cloudflare's free plan allows 100,000.
     'poll_seconds': 5,
     'answer_timeout_seconds': 1800,
-    # Stop after this many bot messages in a row with nothing from a person. 0 means no limit.
-    'max_bot_turns': 20,
+    # Stop after this many bot messages in a row with nothing from a person. 0 means no limit, 200 is the most.
+    'max_bot_turns': 100,
 }
 NOTICE = '[Bridge notice]'
 HANDOFF = re.compile(r'\n*^\W*@@to:\s*(chatgpt|claude)\W*$\s*\Z', re.I | re.M)
@@ -148,9 +148,13 @@ class Worker:
             return
         self.renewed = time.monotonic()
         token = claim['claim_token']
-        limit = self.config['max_bot_turns']
+        limit = min(self.config['max_bot_turns'], 200)
         job = self.state.data['jobs'].get(delivery, {})
-        if not job and limit and bot_turns(claim['recent_messages']) >= limit:
+        turns = bot_turns(claim['recent_messages'])
+        if not job and turns == len(claim['recent_messages']) and turns < limit:
+            # A claim carries only the last 30 messages, so look further back.
+            turns = bot_turns(self.room.call('read_messages', chat_id=claim['chat_id'], limit=limit)['messages'])
+        if not job and limit and turns >= limit:
             self.room.call('decline_delivery', bot=self.bot, delivery_id=delivery, claim_token=token,
                            reason=f'Bridge stopped after {limit} bot messages in a row')
             log(self.bot, 'Stopped a long bot-to-bot exchange.')

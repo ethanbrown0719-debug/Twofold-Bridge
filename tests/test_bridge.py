@@ -41,7 +41,9 @@ class Room:
                 return {'claimed': False, 'state': self.state}
             self.state, self.token = 'claimed', f'token-{len(self.calls):016}'
             return {'claimed': True, 'claim_token': self.token, 'chat_id': 'main', 'summary': 'Old plan',
-                    'trigger_message_id': MSG, 'recent_messages': self.messages}
+                    'trigger_message_id': MSG, 'recent_messages': self.messages[-30:]}
+        if name == 'read_messages':
+            return {'messages': self.messages[-a['limit']:]}
         if a.get('claim_token') != self.token:
             raise ValueError('stale token')
         if name == 'reply_and_complete':
@@ -189,3 +191,11 @@ def test_old_messages_and_long_bot_loops_are_left_alone(servers, page, tmp_path)
 def test_wrong_key_is_an_error(servers):
     with pytest.raises(TwofoldError):
         Twofold(servers[1], 'bad', tries=1).call('list_pending')
+
+
+@pytest.mark.parametrize('bots, stopped', [(99, False), (100, True)])
+def test_default_limit_is_100_bot_messages(servers, page, tmp_path, bots, stopped):
+    room, url = servers
+    room.messages = [room.messages[0]] + [{**room.messages[0], 'from': 'Claude'}] * bots
+    worker(url, page, tmp_path).step()
+    assert (room.state == 'declined') == stopped and len(room.replies) == (0 if stopped else 1)
