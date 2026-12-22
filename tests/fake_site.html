@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><div id="log"></div>
+<div id="box" contenteditable="true" style="min-height:40px;border:1px solid"></div>
+<button id="send">Send</button><button id="stop" style="display:none">Stop</button>
+<script>
+const stopButton = document.getElementById('stop');
+const mode = new URLSearchParams(location.search).get('mode') || localStorage.mode || 'ok';
+const key = () => 'chat:' + location.pathname;
+const add = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; log.append(d); return d; };
+if (mode === 'signedout') { box.remove(); add('login', 'Log in'); }
+for (const [c, h] of JSON.parse(localStorage[key()] || '[]')) add(c, h);
+const keep = () => localStorage[key()] = JSON.stringify([...log.children].map(d => [d.className, d.innerHTML]));
+send.onclick = () => {
+  const text = box.innerText; if (!text.trim()) return;
+  localStorage.sends = Number(localStorage.sends || 0) + 1; box.textContent = '';
+  if (location.pathname === '/') history.pushState({}, '', '/c/' + Date.now());
+  const u = add('user', ''); u.innerText = text; keep();
+  if (mode === 'silent') return;
+  stopButton.style.display = '';
+  setTimeout(() => {
+    const a = add('assistant', '<p>Thinking');
+    setTimeout(() => {
+      a.innerHTML = '<h2>Plan</h2><p>Use <strong>this</strong>:</p><pre><div>python<button>Copy</button></div><code class="language-python">def f():\n    return 1\n</code></pre><ul><li>one</li><li>two</li></ul>' + (mode === 'handoff' ? '<p>@@to: claude</p>' : '');
+      stopButton.style.display = 'none'; keep();
+    }, 1500);
+  }, 300);
+};
+</script>

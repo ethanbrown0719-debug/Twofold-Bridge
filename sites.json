@@ -1,0 +1,24 @@
+{
+  "ChatGPT": {
+    "home": "https://chatgpt.com/",
+    "conversation": "/c/",
+    "composer": "#prompt-textarea",
+    "send": "button[data-testid='send-button'], button[aria-label='Send prompt']",
+    "stop": "button[data-testid='stop-button'], button[aria-label='Stop streaming']",
+    "user": "[data-message-author-role='user']",
+    "assistant": "[data-message-author-role='assistant']",
+    "signed_out": "button[data-testid='login-button'], a[href*='/auth/login']",
+    "ignore": ".sr-only"
+  },
+  "Claude": {
+    "home": "https://claude.ai/new",
+    "conversation": "/chat/",
+    "composer": "[data-testid='chat-input'][contenteditable='true'], div.ProseMirror[contenteditable='true']",
+    "send": "button[aria-label='Send message'], button[aria-label='Send Message']",
+    "stop": "button[aria-label='Stop response'], button[aria-label='Stop Response']",
+    "user": "[data-testid='user-message']",
+    "assistant": ".font-claude-response",
+    "signed_out": "input[type='email'], [data-testid='login-with-google']",
+    "ignore": ".sr-only"
+  }
+}
