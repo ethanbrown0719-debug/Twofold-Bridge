@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Twofold Bridge
 // @description  Types Twofold messages into ChatGPT and Claude and posts the answers back
-// @version      1.1.0
+// @version      1.2.0
 // @match        https://chatgpt.com/*
 // @match        https://claude.ai/*
 // @grant        GM.getValue
@@ -55,6 +55,9 @@
   // ---- Website ----
   const shown = name => [...document.querySelectorAll(site[name])].find(e => e.getClientRects().length);
   const ready = () => !!shown('composer') && !shown('signed_out');
+  const blocker = () => shown('signed_out') ? 'sign in (a log in button is showing)'
+    : document.querySelector("iframe[src*='challenges.cloudflare.com']") ? 'finish the check on this page'
+    : 'no message box found on this page';
   const here = () => location.pathname.includes(site.conversation) ? location.origin + location.pathname : null;
   const answer = ref => readAnswer([site, ref]);
   const squash = text => text.replace(/[\s\u200b\ufeff]+/g, '');
@@ -146,7 +149,7 @@
     if (!rows.length) return null;
     if (!ready()) {
       blockedSince ||= Date.now();
-      status('Needs you: sign in or finish the check');
+      status('Needs you: ' + blocker());
       if (Date.now() - blockedSince < TIMES.blocked) return null;
     } else blockedSince = 0;
     const claim = await claimJob(rows[0].id);

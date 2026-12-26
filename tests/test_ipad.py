@@ -90,7 +90,7 @@ def test_handoff_and_failure_notice(servers, page):  # noqa: F811
 def test_signed_out_does_not_claim(servers, page):  # noqa: F811
     room, url = servers
     start(page, url, 'signedout')
-    page.wait_for_function("document.querySelector('#twofold-bridge').textContent.includes('Needs you')")
+    page.wait_for_function("document.querySelector('#twofold-bridge').textContent.includes('Needs you: sign in')")
     assert 'claim_delivery' not in room.calls
 
 
@@ -107,3 +107,13 @@ def test_stops_after_100_bot_messages(servers, page, bots, stopped):  # noqa: F8
             break
         page.wait_for_timeout(100)
     assert room.state == 'declined' and not room.replies
+
+
+def test_says_when_message_box_is_missing_and_recovers(servers, page):  # noqa: F811
+    room, url = servers
+    start(page, url, poll=1500)
+    page.evaluate("window.saved = document.querySelector('#box'); saved.remove()")
+    page.wait_for_function("document.querySelector('#twofold-bridge').textContent.includes('no message box')")
+    assert 'claim_delivery' not in room.calls
+    page.evaluate('document.body.append(saved)')
+    finished(page, room)

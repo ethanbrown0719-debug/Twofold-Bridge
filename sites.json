@@ -2,7 +2,7 @@
   "ChatGPT": {
     "home": "https://chatgpt.com/",
     "conversation": "/c/",
-    "composer": "#prompt-textarea",
+    "composer": "#prompt-textarea, form [contenteditable='true'], form textarea",
     "send": "button[data-testid='send-button'], button[aria-label='Send prompt']",
     "stop": "button[data-testid='stop-button'], button[aria-label='Stop streaming']",
     "user": "[data-message-author-role='user']",
