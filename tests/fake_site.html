@@ -9,7 +9,11 @@ const add = (cls, html) => { const d = document.createElement('div'); d.classNam
 if (mode === 'signedout') { box.remove(); add('login', 'Log in'); }
 for (const [c, h] of JSON.parse(localStorage[key()] || '[]')) add(c, h);
 const keep = () => localStorage[key()] = JSON.stringify([...log.children].map(d => [d.className, d.innerHTML]));
-send.onclick = () => {
+const button = document.getElementById('send');
+if (mode === 'nobutton') button.remove();
+button.onclick = () => { if (mode !== 'deadbutton') submit(); };
+box.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+function submit() {
   const text = box.innerText; if (!text.trim()) return;
   localStorage.sends = Number(localStorage.sends || 0) + 1; box.textContent = '';
   if (location.pathname === '/') history.pushState({}, '', '/c/' + Date.now());
@@ -23,5 +27,5 @@ send.onclick = () => {
       stopButton.style.display = 'none'; keep();
     }, 1500);
   }, 300);
-};
+}
 </script>

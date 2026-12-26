@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Twofold Bridge
 // @description  Types Twofold messages into ChatGPT and Claude and posts the answers back
-// @version      1.2.0
+// @version      1.3.0
 // @match        https://chatgpt.com/*
 // @match        https://claude.ai/*
 // @grant        GM.getValue
@@ -204,11 +204,21 @@
       }
       await type(shown('composer'), buildPrompt(job.claim, trigger, ref, job.continuing, chat?.seen));
       const usable = () => { const b = shown('send'); return b && !b.disabled && b.getAttribute('aria-disabled') !== 'true'; };
-      if (!await until(usable, 15000)) throw new Problem('the send button was not available');
+      await until(usable, 5000);
       if (!await keepClaim(job)) return null;
       job.stage = 'sent'; // saved before pressing Send, so a reload never sends twice
       await store('job', job);
-      shown('send').click();
+      // Only try again while the text is still sitting in the box, so it can never go out twice.
+      const unsent = () => { const b = shown('composer'); return answer(ref) === null && !!b && (b.value ?? b.textContent).includes(ref); };
+      if (usable()) shown('send').click();
+      await until(() => !unsent(), usable() ? 4000 : 0);
+      if (unsent()) {
+        const box = shown('composer');
+        box.focus();
+        for (const name of ['keydown', 'keypress', 'keyup'])
+          box.dispatchEvent(new KeyboardEvent(name, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+        if (!await until(() => !unsent(), 6000)) throw new Problem('the message was typed but the website would not send it');
+      }
     }
     status('Waiting for the answer');
     if (!await until(() => answer(ref) !== null, 30000))

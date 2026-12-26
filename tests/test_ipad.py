@@ -117,3 +117,11 @@ def test_says_when_message_box_is_missing_and_recovers(servers, page):  # noqa: 
     assert 'claim_delivery' not in room.calls
     page.evaluate('document.body.append(saved)')
     finished(page, room)
+
+
+@pytest.mark.parametrize('mode', ['nobutton', 'deadbutton'])
+def test_sends_by_itself_with_enter_when_button_fails(servers, page, mode):  # noqa: F811
+    room, url = servers
+    start(page, url, mode)
+    assert finished(page, room)[0]['message'].startswith('## Plan')
+    assert page.evaluate('localStorage.sends') == '1'

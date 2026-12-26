@@ -113,10 +113,11 @@ class Site:
         end = time.monotonic() + 15
         while not (send.count() and send.is_visible() and send.is_enabled()):
             if time.monotonic() > end:
-                raise SiteProblem('the send button was not available')
+                send = None
+                break
             self.page.wait_for_timeout(250)
         before_send()
-        send.click()
+        send.click() if send else box.press('Enter')
         end = time.monotonic() + 30
         while time.monotonic() < end:
             if self.answer(ref) is not None:
